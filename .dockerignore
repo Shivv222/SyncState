@@ -1,0 +1,10 @@
+**/node_modules
+web/dist
+web/dev-dist
+*.exe
+*.log
+.git
+infra
+deploy
+.env
+**/.env

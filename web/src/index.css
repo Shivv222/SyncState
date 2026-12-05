@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-white font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+}
+
+/* Live tracking map markers */
+.ss-pin {
+  display: flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 9999px;
+  background: #fff; border: 2px solid #1e293b; color: #1e293b;
+  font: 700 12px/1 system-ui, sans-serif; box-shadow: 0 1px 3px rgb(0 0 0 / .35);
+}
+.ss-depot { border-radius: 6px; background: #1e293b; color: #fff; }
+.ss-done { background: #10b981; border-color: #047857; color: #fff; }
+.ss-truck { font-size: 26px; line-height: 34px; text-align: center; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .4)); transform: scaleX(-1); }

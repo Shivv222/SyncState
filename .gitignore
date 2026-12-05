@@ -1,0 +1,25 @@
+# build output
+*.exe
+*.log
+server/bench
+web/node_modules/
+web/dist/
+web/dev-dist/
+web/test-results/
+web/public/engine.wasm
+web/public/wasm_exec.js
+
+# secrets and local config
+.env
+*.pem
+infra/terraform/terraform.tfvars
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/.terraform/
+infra/terraform/tfplan
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

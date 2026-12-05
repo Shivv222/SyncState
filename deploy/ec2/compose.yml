@@ -1,0 +1,53 @@
+# Budget deployment: one EC2 instance runs everything.
+#   Caddy (automatic HTTPS) → Go server (API + WebSocket + app) → Postgres
+# See deploy/ec2/README.md.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: statesync
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: statesync
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U statesync"]
+      interval: 3s
+      retries: 30
+
+  app:
+    build: ../..
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://statesync:${POSTGRES_PASSWORD}@db:5432/statesync?sslmode=disable
+      ALLOWED_ORIGINS: ${DOMAIN}
+      ACTION_LATENCY_MS: ${ACTION_LATENCY_MS:-1500}
+      LAN_DISCOVERY: "off"
+      AUTH_MODE: ${AUTH_MODE:-demo}
+      COGNITO_REGION: ${COGNITO_REGION:-}
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-}
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID:-}
+      COGNITO_DOMAIN: ${COGNITO_DOMAIN:-}
+      METRICS_EMF: ${METRICS_EMF:-off}
+    depends_on:
+      db: { condition: service_healthy }
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

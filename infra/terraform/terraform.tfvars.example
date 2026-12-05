@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars and edit. (terraform.tfvars is git-ignored.)
+
+aws_region  = "ap-south-1"            # Mumbai. Any region with Fargate + RDS works.
+github_repo = "your-github-user/statesync-web"
+
+# Set to false if this AWS account already has the GitHub OIDC provider.
+create_github_oidc_provider = true
+
+auth_mode           = "cognito" # or "demo" for no sign-in
+cognito_self_signup = true      # visitors can create an account on the sign-in page
+
+alarm_email = "" # e.g. "you@example.com" to get alarm emails
+
+# Production hardening (costs more):
+# db_multi_az            = true
+# db_deletion_protection = true
